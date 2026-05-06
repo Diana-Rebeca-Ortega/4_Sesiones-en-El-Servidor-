@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Sesiones en el Servidor</h1>
+
+<input type="text" id="usuario" placeholder="Usuario">
+<input type="password" id="password" placeholder="Contraseña">
+<button onclick="login()">Iniciar sesión</button>
+<button onclick="logout()">Cerrar sesión</button>
+
+<h2 id="resultado"></h2>
+
+
+<script>
+    async function login() {
+        const res = await fetch('/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({
+                usuario: document.getElementById('usuario').value,
+                password: document.getElementById('password').value
+            })
+        });
+        const data = await res.json();
+        document.getElementById('resultado').innerText = data.mensaje;
+    }
+
+    async function logout() {
+    try {
+        const res = await fetch('/logout', {
+            method: 'POST',
+            credentials: 'include' 
+        });
+
+        if (res.ok) {
+            const data = await res.json();
+            document.getElementById('resultado').innerText = data.mensaje;
+            
+            document.getElementById('usuario').value = '';
+            document.getElementById('password').value = '';
+        } else {
+            document.getElementById('resultado').innerText = "Error al intentar salir";
+        }
+    } catch (error) {
+        console.error("Error en la petición:", error);
+        document.getElementById('resultado').innerText = "Error de conexión";
+    }
+}
+</script>
+</body>
+</html>
